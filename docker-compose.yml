@@ -1,0 +1,48 @@
+services:
+  api_gateway:
+    build: ./api_gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=your-super-secret-production-key-change-this
+      - PORT=8000
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  service_users:
+    build: ./service_users
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=your-super-secret-production-key-change-this
+      - PORT=8000
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/users/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  service_orders:
+    build: ./service_orders
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=your-super-secret-production-key-change-this
+      - PORT=8000
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/orders/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  app-network:
+    driver: bridge
